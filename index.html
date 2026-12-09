@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>부산 룰렛 & 사다리 복불복 메이커</title>
+  <!-- Tailwind CSS CDN 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron (사이버 디지털 폰트), Inter, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #030712;
+      background-image: 
+        linear-gradient(rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, #091e3a 0%, #030712 65%, #000000 100%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #e2e8f0;
+    }
+    .cyber-font {
+      font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .title-font {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    /* 사이버 스캔라인 미세 텍스처 */
+    .wave-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15) 0px,
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 40;
+    }
+    /* 사이버 HUD 글래스 카드 */
+    .glass-card {
+      background: rgba(6, 13, 28, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.12), inset 0 0 18px rgba(0, 243, 255, 0.05);
+      position: relative;
+    }
+    /* 사이버 코너 브래킷 장식 */
+    .cyber-corner::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid #00f3ff;
+      border-right: 2px solid #00f3ff;
+      border-top-right-radius: 1.5rem;
+      pointer-events: none;
+    }
+    /* 네온 룰렛 외곽 링 효과 */
+    .roulette-glow {
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.5), 0 0 60px rgba(168, 85, 247, 0.25), inset 0 0 20px rgba(0, 243, 255, 0.4);
+    }
+    .roulette-spinning-glow {
+      box-shadow: 0 0 50px rgba(0, 243, 255, 0.95), 0 0 95px rgba(236, 72, 153, 0.65);
+    }
+    /* 모바일 터치 최적화 및 네온 버튼 효과 */
+    .btn-press {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-press:hover {
+      filter: brightness(1.15);
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.45);
+    }
+    .btn-press:active {
+      transform: scale(0.94);
+    }
+    /* 폭죽 캔버스 고정 */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    /* 당첨 모달 팝업 애니메이션 */
+    @keyframes popIn {
+      0% { transform: scale(0.75) translateY(15px); opacity: 0; }
+      70% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* 핀 바운스 효과 */
+    @keyframes pinBounce {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      50% { transform: translateX(-50%) rotate(-14deg); }
+    }
+    .pin-tick {
+      animation: pinBounce 0.08s ease-out;
+    }
+  </style>
+</head>
+<body class="wave-bg text-slate-100 select-none pb-14">
+
+  <!-- 상단 헤더 (사이버 부산 네온 HUD 컨셉) -->
+  <header class="relative overflow-hidden bg-gradient-to-b from-cyan-950/85 via-slate-950/90 to-transparent border-b border-cyan-400/30 px-4 pt-6 pb-7">
+    <div class="max-w-xl mx-auto flex flex-col items-center text-center relative z-10">
+      <div class="cyber-font inline-flex items-center gap-2 bg-cyan-950/80 border border-cyan-400/60 px-3.5 py-1 rounded-full text-[11px] font-bold tracking-widest text-cyan-300 mb-2.5 shadow-[0_0_15px_rgba(0,243,255,0.3)]">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span>CYBER BUSAN // SYSTEM v2.6</span>
+      </div>
+      <h1 class="title-font text-2xl sm:text-4xl tracking-tight bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(0,243,255,0.45)]">
+        부산 룰렛 &amp; 사다리 복불복
+      </h1>
+      <p class="text-cyan-100/75 text-xs sm:text-sm mt-1.5 font-medium tracking-wide">
+        [ SEOMYEON · GWANGALLI · KKANGTONG · SCHOOL ]
+      </p>
+
+      <!-- 모드 전환 세그먼트 탭 -->
+      <div class="mt-5 bg-slate-950/90 border border-cyan-500/40 p-1.5 rounded-2xl flex w-full max-w-xs shadow-[0_0_20px_rgba(0,243,255,0.18)] backdrop-blur-md">
+        <button id="tabRoulette" onclick="switchMode('roulette')"
+          class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_15px_rgba(0,243,255,0.5)] flex items-center justify-center gap-1.5">
+          <span>🎡</span> 원판 룰렛
+        </button>
+        <button id="tabLadder" onclick="switchMode('ladder')"
+          class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-400 hover:text-cyan-300 flex items-center justify-center gap-1.5">
+          <span>🪜</span> 사다리타기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-xl mx-auto px-4 mt-4 space-y-5 relative z-10">
+
+    <!-- 알림 메시지 배너 (alert 대체) -->
+    <div id="toastBanner" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-950/95 border border-cyan-400 text-cyan-100 px-5 py-3 rounded-2xl shadow-[0_0_25px_rgba(0,243,255,0.45)] text-sm font-bold flex items-center gap-2 backdrop-blur-md">
+      <span id="toastIcon">⚡</span>
+      <span id="toastText">알림 메시지</span>
+    </div>
+
+    <!-- 1. 원클릭 부산·학교 프리셋 영역 -->
+    <section class="glass-card cyber-corner rounded-3xl p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-extrabold text-cyan-300 flex items-center gap-1.5">
+          <span>⚡</span> 원클릭 부산 · 학교 빠른 프리셋
+        </h2>
+        <span class="cyber-font text-[10px] text-cyan-400/70">QUICK LOAD</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button onclick="applyPreset('kkangtong')"
+          class="btn-press bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-400/40 text-cyan-100 font-bold text-xs sm:text-sm py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1">
+          <span class="text-xl drop-shadow-[0_0_8px_rgba(0,243,255,0.6)]">🍢</span>
+          <span>깡통시장 먹거리</span>
+        </button>
+        <button onclick="applyPreset('gwangalli')"
+          class="btn-press bg-fuchsia-950/40 hover:bg-fuchsia-900/50 border border-fuchsia-400/40 text-fuchsia-100 font-bold text-xs sm:text-sm py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1">
+          <span class="text-xl drop-shadow-[0_0_8px_rgba(232,121,249,0.6)]">🌉</span>
+          <span>광안리 놀거리</span>
+        </button>
+        <button onclick="applyPreset('snack')"
+          class="btn-press bg-amber-950/40 hover:bg-amber-900/50 border border-amber-400/40 text-amber-100 font-bold text-xs sm:text-sm py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1">
+          <span class="text-xl drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]">🥐</span>
+          <span>매점 쏘기</span>
+        </button>
+        <button onclick="applyPreset('cleaning')"
+          class="btn-press bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-400/40 text-emerald-100 font-bold text-xs sm:text-sm py-3 px-2 rounded-2xl flex flex-col items-center justify-center gap-1">
+          <span class="text-xl drop-shadow-[0_0_8px_rgba(52,211,153,0.6)]">🧹</span>
+          <span>청소 당번</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 메인 스테이지: 룰렛 모드 뷰 -->
+    <section id="rouletteSection" class="glass-card cyber-corner rounded-3xl p-5 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-2">
+        <span class="cyber-font text-[11px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-3 py-1 rounded-full">NEON ROULETTE</span>
+        <span id="rouletteCountBadge" class="text-xs font-bold text-cyan-200/80">총 6개 항목</span>
+      </div>
+
+      <!-- 룰렛 원판 컨테이너 -->
+      <div class="relative w-full max-w-[335px] aspect-square my-3 flex items-center justify-center">
+        <!-- 외곽 홀로그램 회전 점선 링 -->
+        <div class="absolute -inset-2.5 rounded-full border border-dashed border-cyan-400/35 pointer-events-none"></div>
+
+        <!-- 12시 방향 당첨 핀 화살표 -->
+        <div id="roulettePin" class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_0_12px_rgba(255,0,128,0.95)] origin-top">
+          <svg width="38" height="44" viewBox="0 0 36 42" fill="none">
+            <path d="M18 42L3.5 14C1.5 9.5 4.8 4 9.8 4H26.2C31.2 4 34.5 9.5 32.5 14L18 42Z" fill="url(#pinGrad)" stroke="#00F3FF" stroke-width="2"/>
+            <circle cx="18" cy="13" r="4.5" fill="#FFFFFF"/>
+            <defs>
+              <linearGradient id="pinGrad" x1="18" y1="4" x2="18" y2="42" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF007F"/>
+                <stop offset="1" stop-color="#7928CA"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- HTML5 Canvas 원판 -->
+        <canvas id="rouletteCanvas" class="w-full h-full rounded-full roulette-glow border-[4px] border-cyan-400 transition-shadow duration-300"></canvas>
+
+        <!-- 중앙 사이버 코어 START 버튼 -->
+        <button id="spinBtn" onclick="spinRoulette()"
+          class="btn-press absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-slate-900 via-cyan-950 to-black text-white font-black text-base sm:text-lg shadow-[0_0_28px_rgba(0,243,255,0.75),inset_0_0_12px_rgba(0,243,255,0.5)] border-[3px] border-cyan-300 flex flex-col items-center justify-center leading-tight disabled:opacity-60">
+          <span class="cyber-font bg-gradient-to-r from-cyan-300 to-fuchsia-300 bg-clip-text text-transparent">START</span>
+          <span class="text-[10px] font-bold text-cyan-200 mt-0.5">실행하기</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 mt-1 text-center">
+        중앙의 <strong class="cyber-font text-cyan-300">START</strong> 코어를 터치하면 정밀 감속 후 당첨이 결정됩니다.
+      </p>
+    </section>
+
+    <!-- 2-B. 메인 스테이지: 사다리타기 모드 뷰 -->
+    <section id="ladderSection" class="hidden glass-card cyber-corner rounded-3xl p-5 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-3">
+        <span class="cyber-font text-[11px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-3 py-1 rounded-full">CYBER LADDER</span>
+        <button onclick="regenerateLadder()"
+          class="btn-press text-xs font-bold bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-400/50 text-cyan-200 px-3 py-1.5 rounded-xl flex items-center gap-1">
+          <span>🔀</span> 회로 다시 섞기
+        </button>
+      </div>
+
+      <!-- 사다리 안내 문구 -->
+      <p class="text-xs text-slate-300 mb-3 text-center">
+        상단 <strong class="text-cyan-300">참가자 노드</strong>를 터치하거나 아래 전체 결과 보기를 실행하세요!
+      </p>
+
+      <!-- 사다리 Canvas 컨테이너 -->
+      <div class="w-full bg-slate-950/90 rounded-2xl p-2 border border-cyan-400/40 shadow-[inset_0_0_20px_rgba(0,243,255,0.12)]">
+        <canvas id="ladderCanvas" class="w-full block"></canvas>
+      </div>
+
+      <!-- 사다리 액션 버튼 그룹 -->
+      <div class="grid grid-cols-2 gap-2.5 w-full mt-4">
+        <button id="ladderStartAllBtn" onclick="runAllLadder()"
+          class="btn-press bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-[0_0_20px_rgba(0,243,255,0.35)] flex items-center justify-center gap-1.5">
+          <span>🚀</span> 전체 결과 보기
+        </button>
+        <button onclick="toggleLadderResults()"
+          class="btn-press bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 font-bold text-sm sm:text-base py-3.5 px-4 rounded-2xl flex items-center justify-center gap-1.5">
+          <span id="hideResultIcon">🙈</span> <span id="hideResultText">하단 결과 숨기기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 참가자 및 항목 자유 추가/삭제 컨트롤 패널 -->
+    <section class="glass-card cyber-corner rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-extrabold text-white flex items-center gap-1.5">
+          <span class="text-cyan-400">◈</span> 항목 · 참가자 데이터 편집
+        </h2>
+        <button onclick="resetDefaultItems()"
+          class="text-xs font-semibold text-slate-400 hover:text-fuchsia-400 underline underline-offset-2">
+          기본값 초기화
+        </button>
+      </div>
+
+      <!-- 입력 폼 -->
+      <form onsubmit="handleAddItem(event)" class="flex gap-2 mb-3.5">
+        <input id="itemInput" type="text" maxlength="14" placeholder="이름 또는 메뉴 입력 (최대 14자)"
+          class="flex-1 bg-slate-950/90 border border-cyan-500/40 focus:border-cyan-300 rounded-2xl px-4 py-3 text-sm sm:text-base font-medium text-cyan-50 placeholder-slate-500 outline-none transition-colors shadow-inner">
+        <button type="submit"
+          class="btn-press bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white font-bold px-5 py-3 rounded-2xl text-sm sm:text-base shadow-[0_0_15px_rgba(0,243,255,0.3)] shrink-0">
+          + 추가
+        </button>
+      </form>
+
+      <!-- 사다리 모드 전용: 당첨(벌칙) 개수 설정 -->
+      <div id="ladderBombSetting" class="hidden mb-3.5 bg-fuchsia-950/35 border border-fuchsia-400/40 rounded-2xl p-3 flex items-center justify-between">
+        <div class="text-xs sm:text-sm font-bold text-fuchsia-200">
+          💣 사다리 당첨(걸림) 인원 수
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="changeBombCount(-1)" class="w-8 h-8 rounded-xl bg-slate-950 border border-fuchsia-400/50 font-black text-fuchsia-300">-</button>
+          <span id="bombCountDisplay" class="cyber-font font-black text-base text-fuchsia-300 w-6 text-center">1</span>
+          <button type="button" onclick="changeBombCount(1)" class="w-8 h-8 rounded-xl bg-slate-950 border border-fuchsia-400/50 font-black text-fuchsia-300">+</button>
+        </div>
+      </div>
+
+      <!-- 등록된 항목 칩 리스트 -->
+      <div id="itemTagList" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto py-1">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+
+      <p class="text-[11px] text-slate-400 mt-3">
+        * 최소 2개 ~ 최대 12개까지 등록 가능하며, 사다리 모드에서는 상단 참가자 노드로 연결됩니다.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 당첨 결과 축하 팝업 모달 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="animate-pop bg-gradient-to-b from-slate-900 via-slate-950 to-black rounded-3xl max-w-sm w-full p-6 text-center shadow-[0_0_60px_rgba(0,243,255,0.55)] border-2 border-cyan-400 relative overflow-hidden">
+      <!-- 상단 장식 배지 -->
+      <div class="cyber-font inline-block bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-extrabold text-[11px] px-3.5 py-1 rounded-full mb-3">
+        ⚡ TARGET LOCKED // 당첨 확정
+      </div>
+
+      <!-- 트로피/아이콘 -->
+      <div class="text-5xl mb-2 drop-shadow-[0_0_18px_rgba(0,243,255,0.75)]">🏆</div>
+
+      <!-- 당첨 텍스트 -->
+      <p id="resultSubLabel" class="text-xs font-bold text-cyan-200/70 mb-1">시스템 분석 결과는...</p>
+      <h3 id="resultMainText" class="title-font text-3xl sm:text-4xl bg-gradient-to-r from-cyan-300 via-white to-fuchsia-400 bg-clip-text text-transparent break-keep my-2 px-2 drop-shadow-[0_0_12px_rgba(0,243,255,0.4)]">
+        씨앗호떡
+      </h3>
+
+      <!-- 상세 매칭 리스트 (사다리 전체 보기용) -->
+      <div id="ladderSummaryBox" class="hidden mt-3 bg-slate-950/90 rounded-2xl p-3 text-left max-h-40 overflow-y-auto border border-cyan-500/30 space-y-1.5 text-xs sm:text-sm">
+      </div>
+
+      <!-- 자동 제외 안내 문구 -->
+      <p id="autoEliminateNotice" class="hidden text-[11px] font-bold text-cyan-300/90 mt-3 bg-cyan-950/60 border border-cyan-500/30 rounded-xl py-1.5 px-3">
+        ⚡ 뽑힌 항목은 목록에서 자동 제외되며, 모두 뽑히면 원상복구됩니다.
+      </p>
+
+      <!-- 모달 하단 큰 버튼 -->
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="closeResultModal()"
+          class="btn-press bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 font-bold py-3.5 rounded-2xl text-sm sm:text-base">
+          확인 (계속)
+        </button>
+        <button onclick="retryFromModal()"
+          class="btn-press bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white font-bold py-3.5 rounded-2xl text-sm sm:text-base shadow-[0_0_20px_rgba(0,243,255,0.4)]">
+          🔄 다시 하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 폭죽 효과 캔버스 -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    /*************************************************************************
+     * 1. 전역 상태 및 부산·학교 프리셋 데이터 정의
+     *************************************************************************/
+    const PRESETS = {
+      kkangtong: ['씨앗호떡', '물떡·어묵', '비빔당면', '유부주머니', '떡볶이·튀김', '단팥죽'],
+      gwangalli: ['광안대교 야경산책', '민락수변공원 회', '드론쇼 구경', '해변 네컷사진', '오션뷰 카페', '보드게임방'],
+      snack: ['피자빵 쏘기', '초코우유 쏘기', '아이스크림 쏘기', '매점 자유이용권', '면제(휴식)', '음료수 쏘기'],
+      cleaning: ['칠판 닦기', '교실 쓸기', '창틀 먼지제거', '분리수거장', '복도 쓸기', '오늘 청소 면제!']
+    };
+
+    // 사이버 펑크 네온 팔레트 (시안 · 마젠타 · 일렉트릭 퍼플 · 네온 민트)
+    const WHEEL_COLORS = [
+      '#0891B2', '#C026D3', '#2563EB', '#059669',
+      '#7C3AED', '#DB2777', '#0284C7', '#D97706',
+      '#0D9488', '#9333EA', '#E11D48', '#4F46E5'
+    ];
+
+    let items = [...PRESETS.kkangtong];
+    let originalPool = [...PRESETS.kkangtong]; // 전체 복구용 원본 목록 백업
+    let currentMode = 'roulette'; // 'roulette' | 'ladder'
+
+    // 룰렛 상태 변수
+    let currentRotation = 0; // 도(degree) 단위
+    let isSpinning = false;
+    let lastTickSlice = -1;
+
+    // 사다리 상태 변수
+    let bombCount = 1;
+    let ladderBridges = []; // [{ row, col }] col과 col+1 연결
+    let ladderOutcomes = []; // 하단 결과 배열 ('당첨!' 또는 '통과')
+    let hideLadderBottom = false;
+    let ladderAnimating = false;
+    let activeTracePath = null; // { points: [{x, y}], progress: 0..1, color: '#00F3FF' }
+    let ladderNodeHitboxes = []; // 상단 참가자 터치 영역
+
+    // Web Audio API 효과음 컨텍스트
+    let audioCtx = null;
+    function playTickSound(freq = 680, duration = 0.03) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // 오디오 차단 환경 무시
+      }
+    }
+
+    function playWinFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // 도-미-솔-높은도
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTickSound(n, 0.18), idx * 90);
+      });
+    }
+
+    /*************************************************************************
+     * 2. 초기화 및 LocalStorage 연동
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      loadItemsFromStorage();
+      renderItemTags();
+      regenerateLadder(false);
+      resizeAllCanvases();
+      window.addEventListener('resize', resizeAllCanvases);
+      setupLadderClickHandler();
+    });
+
+    function saveItemsToStorage() {
+      try {
+        localStorage.setItem('busan_bokbulbok_items', JSON.stringify(items));
+        localStorage.setItem('busan_bokbulbok_pool', JSON.stringify(originalPool));
+      } catch (e) {}
+    }
+
+    function loadItemsFromStorage() {
+      try {
+        const saved = localStorage.getItem('busan_bokbulbok_items');
+        const savedPool = localStorage.getItem('busan_bokbulbok_pool');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length >= 1) {
+            items = parsed;
+          }
+        }
+        if (savedPool) {
+          const parsedPool = JSON.parse(savedPool);
+          if (Array.isArray(parsedPool) && parsedPool.length >= 2) {
+            originalPool = parsedPool;
+          } else {
+            originalPool = [...items];
+          }
+        } else {
+          originalPool = [...items];
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, icon = '⚡') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 3. 모드 전환 및 항목 관리 로직
+     *************************************************************************/
+    function switchMode(mode) {
+      if (isSpinning || ladderAnimating) {
+        showToast('진행이 끝난 후 모드를 전환해 주세요!', '⏳');
+        return;
+      }
+      currentMode = mode;
+      const tabR = document.getElementById('tabRoulette');
+      const tabL = document.getElementById('tabLadder');
+      const secR = document.getElementById('rouletteSection');
+      const secL = document.getElementById('ladderSection');
+      const bombSet = document.getElementById('ladderBombSetting');
+
+      if (mode === 'roulette') {
+        tabR.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_15px_rgba(0,243,255,0.5)] flex items-center justify-center gap-1.5';
+        tabL.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-400 hover:text-cyan-300 flex items-center justify-center gap-1.5';
+        secR.classList.remove('hidden');
+        secL.classList.add('hidden');
+        bombSet.classList.add('hidden');
+      } else {
+        tabL.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_15px_rgba(0,243,255,0.5)] flex items-center justify-center gap-1.5';
+        tabR.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-400 hover:text-cyan-300 flex items-center justify-center gap-1.5';
+        secL.classList.remove('hidden');
+        secR.classList.add('hidden');
+        bombSet.classList.remove('hidden');
+      }
+      resizeAllCanvases();
+    }
+
+    function renderItemTags() {
+      const container = document.getElementById('itemTagList');
+      container.innerHTML = '';
+      items.forEach((text, index) => {
+        const color = WHEEL_COLORS[index % WHEEL_COLORS.length];
+        const tag = document.createElement('div');
+        tag.className = 'inline-flex items-center gap-1.5 bg-slate-900/90 border border-slate-700 pl-3 pr-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-200 shadow-sm';
+        tag.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style="background-color: ${color}; box-shadow: 0 0 8px ${color};"></span>
+          <span>${escapeHtml(text)}</span>
+          <button type="button" onclick="removeItem(${index})" aria-label="삭제"
+            class="w-6 h-6 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center font-black transition-colors">
+            ×
+          </button>
+        `;
+        container.appendChild(tag);
+      });
+
+      const progressInfo = originalPool.length > items.length
+        ? `남은 ${items.length} / 전체 ${originalPool.length}개`
+        : `총 ${items.length}개 항목`;
+      document.getElementById('rouletteCountBadge').textContent = progressInfo;
+      // 당첨 개수 상한 보정
+      if (bombCount >= items.length) {
+        bombCount = Math.max(1, items.length - 1);
+      }
+      document.getElementById('bombCountDisplay').textContent = bombCount;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      if (isSpinning || ladderAnimating) {
+        showToast('진행 중에는 항목을 수정할 수 없어요!', '⏳');
+        return;
+      }
+      const input = document.getElementById('itemInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (items.length >= 12) {
+        showToast('최대 12개까지만 추가할 수 있어요!', '⚠️');
+        return;
+      }
+      items.push(val);
+      originalPool = [...items];
+      input.value = '';
+      onItemsUpdated();
+      showToast(`'${val}' 항목이 추가되었습니다!`, '✅');
+    }
+
+    function removeItem(idx) {
+      if (isSpinning || ladderAnimating) {
+        showToast('진행 중에는 항목을 삭제할 수 없어요!', '⏳');
+        return;
+      }
+      if (items.length <= 2) {
+        showToast('최소 2개 이상의 항목이 필요해요!', '⚠️');
+        return;
+      }
+      items.splice(idx, 1);
+      originalPool = [...items];
+      onItemsUpdated();
+    }
+
+    function applyPreset(key) {
+      if (isSpinning || ladderAnimating) {
+        showToast('진행 중에는 프리셋을 바꿀 수 없어요!', '⏳');
+        return;
+      }
+      items = [...PRESETS[key]];
+      originalPool = [...PRESETS[key]];
+      onItemsUpdated();
+      const names = {
+        kkangtong: '깡통시장 먹거리',
+        gwangalli: '광안리 놀거리',
+        snack: '매점 쏘기',
+        cleaning: '청소 당번'
+      };
+      showToast(`[${names[key]}] 프리셋 적용 완료!`, '🌊');
+    }
+
+    function resetDefaultItems() {
+      if (isSpinning || ladderAnimating) return;
+      items = [...PRESETS.kkangtong];
+      originalPool = [...PRESETS.kkangtong];
+      onItemsUpdated();
+      showToast('기본 목록으로 초기화되었습니다.', '🔄');
+    }
+
+    // 뽑힌 항목을 제외하고, 전부 소진되면 원본 목록으로 자동 복구하는 핵심 로직
+    function consumePickedItems(pickedNames) {
+      if (!Array.isArray(pickedNames) || pickedNames.length === 0) return;
+
+      pickedNames.forEach(name => {
+        const idx = items.indexOf(name);
+        if (idx !== -1) {
+          items.splice(idx, 1);
+        }
+      });
+
+      const noticeEl = document.getElementById('autoEliminateNotice');
+      if (items.length === 0) {
+        // 모든 항목이 다 뽑힌 경우 전체 복구
+        items = [...originalPool];
+        noticeEl.textContent = `🎉 모든 항목(${originalPool.length}개)이 다 뽑혀서 전체 목록이 다시 복구되었습니다!`;
+        noticeEl.classList.remove('hidden');
+      } else if (items.length === 1) {
+        // 1개만 남은 경우 자동 확정 후 전체 복구
+        const lastOne = items[0];
+        items = [...originalPool];
+        noticeEl.textContent = `⚡ 마지막 남은 '${lastOne}'까지 완료되어 전체 목록(${originalPool.length}개)이 복구되었습니다!`;
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.textContent = `⚡ 뽑힌 항목이 자동 삭제되었습니다. (남은 항목: ${items.length}/${originalPool.length}개)`;
+        noticeEl.classList.remove('hidden');
+      }
+
+      onItemsUpdated();
+    }
+
+    function onItemsUpdated() {
+      saveItemsToStorage();
+      renderItemTags();
+      regenerateLadder(false);
+      drawRoulette();
+      drawLadder();
+    }
+
+    function changeBombCount(delta) {
+      if (ladderAnimating) return;
+      const next = bombCount + delta;
+      if (next < 1 || next >= items.length) {
+        showToast(`1명 ~ ${items.length - 1}명 사이로 설정할 수 있어요!`, '💣');
+        return;
+      }
+      bombCount = next;
+      document.getElementById('bombCountDisplay').textContent = bombCount;
+      regenerateLadder(false);
+      drawLadder();
+    }
+
+    /*************************************************************************
+     * 4. 원판 룰렛 그리기 및 슬로우 모션 감속 회전 로직
+     *************************************************************************/
+    function resizeAllCanvases() {
+      const rCanvas = document.getElementById('rouletteCanvas');
+      if (rCanvas && rCanvas.parentElement) {
+        const rect = rCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const size = Math.max(240, rect.width);
+        rCanvas.width = size * dpr;
+        rCanvas.height = size * dpr;
+        drawRoulette();
+      }
+
+      const lCanvas = document.getElementById('ladderCanvas');
+      if (lCanvas && lCanvas.parentElement) {
+        const rect = lCanvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(280, rect.width - 16);
+        const height = 340;
+        lCanvas.style.height = height + 'px';
+        lCanvas.width = width * dpr;
+        lCanvas.height = height * dpr;
+        drawLadder();
+      }
+    }
+
+    function drawRoulette() {
+      const canvas = document.getElementById('rouletteCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const size = canvas.width / dpr;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 4;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const count = items.length;
+      const sliceAngle = (2 * Math.PI) / count;
+      // 12시 방향(-90도)을 기준점으로 회전 적용
+      const baseAngle = -Math.PI / 2 + (currentRotation * Math.PI) / 180;
+
+      for (let i = 0; i < count; i++) {
+        const start = baseAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        // 부채꼴 조각 채우기
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+
+        // 조각 경계선
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+        ctx.stroke();
+
+        // 항목 텍스트 그리기
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 4;
+
+        // 항목 수에 따른 동적 폰트 크기 조정
+        const fontSize = count <= 4 ? 16 : count <= 8 ? 14 : 11;
+        ctx.font = `800 ${fontSize}px "Noto Sans KR", sans-serif`;
+
+        const label = items[i].length > 9 ? items[i].slice(0, 8) + '…' : items[i];
+        ctx.fillText(label, radius - 18, 0);
+        ctx.restore();
+      }
+
+      // 외곽 네온 림 보더
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 2, 0, 2 * Math.PI);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.75)';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function spinRoulette() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const spinBtn = document.getElementById('spinBtn');
+      const canvas = document.getElementById('rouletteCanvas');
+      const pinEl = document.getElementById('roulettePin');
+      spinBtn.disabled = true;
+      canvas.classList.add('roulette-spinning-glow');
+
+      // 최소 6바퀴 이상 + 랜덤 각도 회전
+      const extraSpins = 360 * (6 + Math.floor(Math.random() * 4));
+      const randomOffset = Math.random() * 360;
+      const startRotation = currentRotation;
+      const targetRotation = startRotation + extraSpins + randomOffset;
+      const duration = 4200; // 4.2초 동안 쫄깃한 감속
+      const startTime = performance.now();
+
+      const count = items.length;
+      const sliceDeg = 360 / count;
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Quintic Ease-Out (마지막 1초가 매우 느려지는 슬로우 모션 효과)
+        const easeOut = 1 - Math.pow(1 - t, 5);
+        currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+
+        // 조각 경계를 지날 때마다 틱 효과음 & 핀 바운스
+        const normalized = ((currentRotation % 360) + 360) % 360;
+        const currentSlice = Math.floor(normalized / sliceDeg);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          playTickSound(520 + (1 - t) * 320, 0.025);
+          pinEl.classList.remove('pin-tick');
+          void pinEl.offsetWidth;
+          pinEl.classList.add('pin-tick');
+        }
+
+        drawRoulette();
+
+        if (t < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          canvas.classList.remove('roulette-spinning-glow');
+
+          // 12시 방향 화살표(0도)가 가리키는 조각 인덱스 계산
+          const finalDeg = ((currentRotation % 360) + 360) % 360;
+          const pointerAngle = (360 - finalDeg) % 360;
+          const winnerIndex = Math.floor(pointerAngle / sliceDeg) % count;
+          const winnerName = items[winnerIndex];
+
+          showWinnerModal(winnerName, '원판 룰렛 당첨 결과');
+          consumePickedItems([winnerName]);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    /*************************************************************************
+     * 5. 사다리타기 알고리즘 & 실시간 경로 애니메이션
+     *************************************************************************/
+    const LADDER_ROWS = 9;
+
+    function regenerateLadder(notify = true) {
+      if (ladderAnimating) return;
+      const cols = items.length;
+      ladderBridges = [];
+      activeTracePath = null;
+
+      // 각 행마다 인접한 가로줄이 겹치지 않도록 랜덤 생성
+      for (let r = 0; r < LADDER_ROWS; r++) {
+        let c = 0;
+        while (c < cols - 1) {
+          if (Math.random() < 0.48) {
+            ladderBridges.push({ row: r, col: c });
+            c += 2; // 연속 가로줄 방지
+          } else {
+            c += 1;
+          }
+        }
+      }
+
+      // 하단 결과 배열 생성 및 셔플
+      const outcomes = Array(cols).fill('통과');
+      const actualBombs = Math.min(bombCount, cols - 1);
+      for (let i = 0; i < actualBombs; i++) {
+        outcomes[i] = '당첨!';
+      }
+      // Fisher-Yates 셔플
+      for (let i = outcomes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [outcomes[i], outcomes[j]] = [outcomes[j], outcomes[i]];
+      }
+      ladderOutcomes = outcomes;
+
+      drawLadder();
+      if (notify) {
+        showToast('사다리 가로줄을 새롭게 섞었습니다!', '🔀');
+      }
+    }
+
+    function toggleLadderResults() {
+      hideLadderBottom = !hideLadderBottom;
+      document.getElementById('hideResultIcon').textContent = hideLadderBottom ? '👀' : '🙈';
+      document.getElementById('hideResultText').textContent = hideLadderBottom ? '하단 결과 보이기' : '하단 결과 숨기기';
+      drawLadder();
+    }
+
+    function traceLadderColumn(startCol) {
+      const cols = items.length;
+      const pathNodes = [{ row: -1, col: startCol }];
+      let currCol = startCol;
+
+      for (let r = 0; r < LADDER_ROWS; r++) {
+        pathNodes.push({ row: r, col: currCol });
+        const rightBridge = ladderBridges.find(b => b.row === r && b.col === currCol);
+        const leftBridge = ladderBridges.find(b => b.row === r && b.col === currCol - 1);
+        if (rightBridge) {
+          currCol += 1;
+          pathNodes.push({ row: r, col: currCol });
+        } else if (leftBridge) {
+          currCol -= 1;
+          pathNodes.push({ row: r, col: currCol });
+        }
+      }
+      pathNodes.push({ row: LADDER_ROWS, col: currCol });
+      return { endCol: currCol, pathNodes };
+    }
+
+    function drawLadder() {
+      const canvas = document.getElementById('ladderCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const cols = items.length;
+      const padX = Math.max(24, width / (cols * 2));
+      const topY = 48;
+      const bottomY = height - 48;
+      const stepX = cols > 1 ? (width - padX * 2) / (cols - 1) : 0;
+      const stepY = (bottomY - topY) / (LADDER_ROWS + 1);
+
+      const getX = c => padX + c * stepX;
+      const getY = r => topY + (r + 1) * stepY;
+
+      ladderNodeHitboxes = [];
+
+      // 1. 세로 기둥 및 상/하단 노드 그리기
+      for (let c = 0; c < cols; c++) {
+        const x = getX(c);
+        const colColor = WHEEL_COLORS[c % WHEEL_COLORS.length];
+
+        // 세로 선
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x, bottomY);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
+        ctx.stroke();
+
+        // 상단 참가자 배지
+        const boxW = Math.min(58, Math.max(34, stepX - 6));
+        const boxH = 30;
+        ctx.fillStyle = colColor;
+        ctx.beginPath();
+        ctx.roundRect(x - boxW / 2, 8, boxW, boxH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${cols > 7 ? 10 : 11}px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const shortName = items[c].length > 4 ? items[c].slice(0, 3) + '…' : items[c];
+        ctx.fillText(shortName, x, 23);
+
+        ladderNodeHitboxes.push({ col: c, x: x - boxW / 2, y: 6, w: boxW, h: boxH + 6 });
+
+        // 하단 결과 배지
+        const outText = hideLadderBottom ? '???' : ladderOutcomes[c];
+        const isBomb = !hideLadderBottom && ladderOutcomes[c] === '당첨!';
+        ctx.fillStyle = hideLadderBottom ? '#1e293b' : isBomb ? '#be185d' : '#0f172a';
+        ctx.strokeStyle = hideLadderBottom ? '#475569' : isBomb ? '#f43f5e' : '#06b6d4';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x - boxW / 2, bottomY + 10, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isBomb ? '#ffe4e6' : '#cbd5e1';
+        ctx.fillText(outText, x, bottomY + 25);
+      }
+
+      // 2. 가로 연결 브릿지 그리기
+      ladderBridges.forEach(b => {
+        const x1 = getX(b.col);
+        const x2 = getX(b.col + 1);
+        const y = getY(b.row);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
+        ctx.stroke();
+      });
+
+      // 3. 활성화된 경로 추적 하이라이트
+      if (activeTracePath && activeTracePath.points.length > 1) {
+        const pts = activeTracePath.points;
+        const maxIdx = Math.floor((pts.length - 1) * activeTracePath.progress);
+        const subProgress = ((pts.length - 1) * activeTracePath.progress) - maxIdx;
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i <= maxIdx; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        if (maxIdx < pts.length - 1) {
+          const p1 = pts[maxIdx];
+          const p2 = pts[maxIdx + 1];
+          ctx.lineTo(p1.x + (p2.x - p1.x) * subProgress, p1.y + (p2.y - p1.y) * subProgress);
+        }
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = activeTracePath.color;
+        ctx.shadowColor = activeTracePath.color;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function setupLadderClickHandler() {
+      const canvas = document.getElementById('ladderCanvas');
+      if (!canvas) return;
+      canvas.addEventListener('click', e => {
+        if (ladderAnimating) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const hit = ladderNodeHitboxes.find(b =>
+          clickX >= b.x && clickX <= b.x + b.w && clickY >= b.y && clickY <= b.y + b.h
+        );
+        if (hit) {
+          animateSingleLadderPath(hit.col);
+        }
+      });
+    }
+
+    function animateSingleLadderPath(colIdx) {
+      if (ladderAnimating) return;
+      ladderAnimating = true;
+
+      const canvas = document.getElementById('ladderCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      const cols = items.length;
+      const padX = Math.max(24, width / (cols * 2));
+      const topY = 48;
+      const bottomY = height - 48;
+      const stepX = cols > 1 ? (width - padX * 2) / (cols - 1) : 0;
+      const stepY = (bottomY - topY) / (LADDER_ROWS + 1);
+
+      const getX = c => padX + c * stepX;
+      const getY = r => r < 0 ? topY : r >= LADDER_ROWS ? bottomY : topY + (r + 1) * stepY;
+
+      const traced = traceLadderColumn(colIdx);
+      const points = traced.pathNodes.map(n => ({ x: getX(n.col), y: getY(n.row) }));
+      const color = WHEEL_COLORS[colIdx % WHEEL_COLORS.length];
+
+      activeTracePath = { points, progress: 0, color };
+      const duration = 1300;
+      const start = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        activeTracePath.progress = t;
+        drawLadder();
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          ladderAnimating = false;
+          hideLadderBottom = false;
+          document.getElementById('hideResultIcon').textContent = '🙈';
+          document.getElementById('hideResultText').textContent = '하단 결과 숨기기';
+          drawLadder();
+
+          const person = items[colIdx];
+          const outcome = ladderOutcomes[traced.endCol];
+          showWinnerModal(`${person} ➔ ${outcome}`, '사다리타기 개별 추적 결과');
+          consumePickedItems([person]);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function runAllLadder() {
+      if (ladderAnimating) return;
+      hideLadderBottom = false;
+      document.getElementById('hideResultIcon').textContent = '🙈';
+      document.getElementById('hideResultText').textContent = '하단 결과 숨기기';
+      drawLadder();
+
+      const winners = [];
+      const summaryLines = [];
+
+      items.forEach((name, idx) => {
+        const traced = traceLadderColumn(idx);
+        const result = ladderOutcomes[traced.endCol];
+        const isHit = result === '당첨!';
+        if (isHit) winners.push(name);
+        summaryLines.push({ name, result, isHit });
+      });
+
+      const titleText = winners.length > 0 ? winners.join(', ') : '당첨자 없음';
+      showWinnerModal(titleText, '사다리타기 전체 당첨자 발표!', summaryLines);
+      if (winners.length > 0) {
+        consumePickedItems(winners);
+      }
+    }
+
+    /*************************************************************************
+     * 6. 당첨 결과 모달 & 폭죽(Confetti) 애니메이션
+     *************************************************************************/
+    function showWinnerModal(mainText, subLabel, summaryLines = null) {
+      playWinFanfare();
+      launchConfetti();
+
+      document.getElementById('resultMainText').textContent = mainText;
+      document.getElementById('resultSubLabel').textContent = subLabel;
+
+      const summaryBox = document.getElementById('ladderSummaryBox');
+      if (summaryLines && Array.isArray(summaryLines)) {
+        summaryBox.innerHTML = summaryLines.map(line => `
+          <div class="flex items-center justify-between px-2 py-1 rounded-lg ${line.isHit ? 'bg-fuchsia-950/60 text-fuchsia-200 font-bold border border-fuchsia-500/40' : 'text-slate-300'}">
+            <span>${escapeHtml(line.name)}</span>
+            <span>${line.isHit ? '💣 당첨!' : '✅ 통과'}</span>
+          </div>
+        `).join('');
+        summaryBox.classList.remove('hidden');
+      } else {
+        summaryBox.classList.add('hidden');
+      }
+
+      document.getElementById('resultModal').classList.remove('hidden');
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+
+    function retryFromModal() {
+      closeResultModal();
+      if (currentMode === 'roulette') {
+        spinRoulette();
+      } else {
+        regenerateLadder(false);
+        runAllLadder();
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#00F3FF', '#FF007F', '#A855F7', '#34D399', '#FBBF24', '#FFFFFF'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.42,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 12 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function updateConfetti() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // 중력
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (frame < 95) {
+          requestAnimationFrame(updateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+  </script>
+</body>
+</html>
